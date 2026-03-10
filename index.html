@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07090f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="ParkSmart — نظام إدارة المواقف الذكي بالجزائر">
+<title>ParkSmart 🅿️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════
+   RESET & VARIABLES
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #07090f;
+  --surface: #0d1017;
+  --card: #121722;
+  --card2: #161d2a;
+  --accent: #00e5a0;
+  --accent-dim: rgba(0,229,160,0.12);
+  --blue: #1a8cff;
+  --blue-dim: rgba(26,140,255,0.12);
+  --warn: #ff5e3a;
+  --warn-dim: rgba(255,94,58,0.12);
+  --gold: #f5c842;
+  --gold-dim: rgba(245,200,66,0.12);
+  --purple: #a080ff;
+  --purple-dim: rgba(160,128,255,0.12);
+  --text: #dde4f0;
+  --muted: #4a5470;
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(0,229,160,0.3);
+  --font: 'Cairo', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --r: 20px;
+  --rs: 14px;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.ltr { direction: ltr; font-family: var(--font); }
+body.rtl { direction: rtl; }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+button, input, select { font-family: var(--font); outline: none; border: none; background: none; cursor: pointer; }
+input { color: var(--text); width: 100%; }
+
+/* ══════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════ */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn  { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+@keyframes pulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.5)} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+@keyframes scanLine { 0%{top:8px} 50%{top:calc(100% - 10px)} 100%{top:8px} }
+@keyframes glow     { 0%,100%{box-shadow:0 0 20px rgba(0,229,160,.3)} 50%{box-shadow:0 0 40px rgba(0,229,160,.6)} }
+@keyframes slideInR { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes slideInL { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:translateX(0)} }
+
+.anim-up    { animation: fadeUp   .35s ease both; }
+.anim-in    { animation: fadeIn   .3s ease both; }
+.anim-scale { animation: scaleIn  .4s cubic-bezier(.175,.885,.32,1.275) both; }
+
+/* ══════════════════════════════════════════
+   LAYOUT — DESKTOP: show phone mockup
+══════════════════════════════════════════ */
+.app-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+/* Side info panel (desktop only) */
+.side-info {
+  max-width: 320px;
+  display: none;
+}
+@media(min-width:900px) { .side-info { display: block; } }
+
+.side-info h1 {
+  font-size: 42px; font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.side-info p { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
+.side-feat { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.side-feat-icon { width: 40px; height: 40px; border-radius: 12px; display:flex;align-items:center;justify-content:center; font-size:18px; flex-shrink:0; }
+.side-feat-text { font-size: 13px; color: var(--muted); }
+.side-feat-text strong { color: var(--text); display: block; font-size: 14px; margin-bottom: 2px; }
+
+/* Phone Frame */
+.phone-wrap {
+  position: relative;
+}
+.phone {
+  width: 390px;
+  height: 780px;
+  background: var(--surface);
+  border-radius: 50px;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  box-shadow:
+    0 60px 120px rgba(0,0,0,.7),
+    0 0 0 .5px rgba(255,255,255,.04) inset,
+    0 0 80px rgba(0,229,160,.04);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* On mobile: fill screen */
+@media(max-width:440px) {
+  .app-wrapper { padding: 0; }
+  .phone {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+/* Notch */
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 32px;
+  background: #000;
+  border-radius: 0 0 20px 20px;
+  z-index: 200;
+}
+/* Status bar */
+.statusbar {
+  padding: 14px 24px 6px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  flex-shrink: 0; z-index: 100;
+}
+
+/* Screen content */
+.screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  position: relative;
+}
+.screen-scroll::-webkit-scrollbar { display: none; }
+
+/* Bottom nav */
+.bottom-nav {
+  display: flex;
+  background: rgba(7,9,15,.97);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 20px;
+  flex-shrink: 0;
+  backdrop-filter: blur(20px);
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 6px 2px;
+  font-size: 10px; font-weight: 700;
+  color: var(--muted);
+  transition: color .2s;
+  position: relative;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn .nav-icon { font-size: 22px; transition: filter .2s; }
+.nav-btn.active .nav-icon { filter: drop-shadow(0 0 8px var(--accent)); }
+.nav-dot {
+  position: absolute; top: 4px; right: calc(50% - 14px);
+  width: 9px; height: 9px;
+  background: var(--accent); border-radius: 50%;
+  border: 1.5px solid var(--surface);
+}
+
+/* ══════════════════════════════════════════
+   LANGUAGE SWITCHER (top of phone)
+══════════════════════════════════════════ */
+.lang-bar {
+  display: flex; justify-content: center; gap: 6px;
+  padding: 6px 16px 8px;
+  flex-shrink: 0;
+}
+.lang-btn {
+  padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--card); color: var(--muted);
+  transition: all .2s;
+}
+.lang-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--border-accent);
+  color: var(--accent);
+}
+
+/* ══════════════════════════════════════════
+   SHARED COMPONENTS
+══════════════════════════════════════════ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px;
+}
+.card.accent { border-color: var(--border-accent); }
+.card.blue { border-color: rgba(26,140,255,.3); }
+.card.warn { border-color: rgba(255,94,58,.3); }
+
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; width: 100%; padding: 14px;
+  border-radius: var(--rs); font-size: 14px; font-weight: 800;
+  font-family: var(--font); transition: all .2s; cursor: pointer;
+}
+.btn-primary { background: var(--accent); color: #000; box-shadow: 0 6px 20px rgba(0,229,160,.25); }
+.btn-primary:active { transform: scale(.97); }
+.btn-secondary { background: var(--blue); color: #fff; }
+.btn-danger { background: var(--warn-dim); color: var(--warn); border: 1px solid rgba(255,94,58,.3); }
+.btn-ghost { background: rgba(255,255,255,.05); color: var(--text); border: 1px solid var(--border); }
+.btn-gold { background: var(--gold); color: #000; }
+.btn:disabled { opacity: .5; pointer-events: none; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 8px;
+  font-size: 11px; font-weight: 700;
+}
+.badge-accent { background: var(--accent-dim); color: var(--accent); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-warn { background: var(--warn-dim); color: var(--warn); }
+.badge-gold { background: var(--gold-dim); color: var(--gold); }
+.badge-muted { background: rgba(255,255,255,.05); color: var(--muted); }
+
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; flex-shrink: 0;
+  animation: pulse 1.5s infinite;
+}
+
+.mono { font-family: var(--mono); letter-spacing: 1px; }
+.section-title {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 20px 10px;
+  font-size: 15px; font-weight: 700;
+}
+.section-title a { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.input-field {
+  width: 100%; padding: 13px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--rs); font-size: 14px; color: var(--text);
+  transition: border-color .2s;
+}
+.input-field:focus { border-color: var(--accent); }
+.input-field::placeholder { color: var(--muted); }
+.field-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 7px; display: block; }
+
+.spinner {
+  width: 20px; height: 20px; border: 2.5px solid currentColor;
+  border-top-color: transparent; border-radius: 50%;
+  animation: spin .7s linear infinite; display: inline-block;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* info cell */
+.info-cell label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 5px; }
+.info-cell .val { font-size: 15px; font-weight: 700; }
+
+/* progress bar */
+.prog-bar { height: 6px; background: rgba(255,255,255,.05); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--blue)); border-radius: 3px; transition: width 1s linear; }
+
+/* ══════════════════════════════════════════
+   SCREENS
+══════════════════════════════════════════ */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp .3s ease both; }
+
+/* ── SPLASH ── */
+.splash {
+  height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+  background: radial-gradient(ellipse at 30% 20%, rgba(0,229,160,.08), transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(26,140,255,.06), transparent 60%),
+              var(--bg);
+}
+.splash-logo {
+  width: 90px; height: 90px; border-radius: 26px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46px;
+  box-shadow: 0 16px 50px rgba(0,229,160,.35);
+  animation: glow 2s infinite;
+}
+.splash h1 { font-size: 34px; font-weight: 900; }
+.splash p { font-size: 12px; color: var(--muted); text-align: center; }
+.splash-loader { width: 60px; height: 3px; background: var(--card); border-radius: 2px; overflow: hidden; margin-top: 20px; }
+.splash-loader-fill { height: 100%; background: var(--accent); border-radius: 2px; animation: splashLoad 2s ease forwards; }
+@keyframes splashLoad { from{width:0} to{width:100%} }
+
+/* ── LOGIN ── */
+.login-wrap { padding: 30px 22px 30px; }
+.login-logo-sm { text-align: center; margin-bottom: 36px; }
+.login-logo-sm .logo-box {
+  width: 70px; height: 70px; border-radius: 22px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 36px; margin-bottom: 12px;
+  box-shadow: 0 10px 30px rgba(0,229,160,.3);
+}
+.login-logo-sm h2 { font-size: 24px; font-weight: 900; }
+.login-logo-sm p { font-size: 12px; color: var(--muted); }
+
+.login-field { margin-bottom: 16px; }
+.input-with-icon { position: relative; }
+.input-with-icon .ico { position: absolute; top: 50%; transform: translateY(-50%); font-size: 18px; }
+body.rtl .input-with-icon .ico { right: 14px; }
+body.ltr .input-with-icon .ico { left: 14px; }
+body.rtl .input-with-icon .input-field { padding-right: 44px; }
+body.ltr .input-with-icon .input-field { padding-left: 44px; }
+
+.forgot-link { text-align: left; margin-bottom: 22px; }
+body.rtl .forgot-link { text-align: right; }
+.forgot-link a { font-size: 12px; color: var(--accent); font-weight: 600; }
+.login-register-link { text-align: center; font-size: 13px; color: var(--muted); margin-top: 16px; }
+.login-register-link a { color: var(--accent); font-weight: 700; }
+
+/* ── HOME ── */
+.home-header {
+  background: linear-gradient(160deg, #0d1a2e, #0a1218);
+  padding: 16px 20px 24px;
+  position: relative; overflow: hidden;
+}
+.home-header::before {
+  content: ''; position: absolute;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,229,160,.1), transparent);
+  top: -70px; right: -50px; border-radius: 50%;
+}
+.home-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.home-greeting { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.home-name { font-size: 20px; font-weight: 800; }
+.notif-btn {
+  width: 42px; height: 42px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; position: relative;
+}
+.notif-badge {
+  position: absolute; top: -4px; left: -4px;
+  width: 17px; height: 17px; background: var(--warn);
+  border-radius: 50%; border: 2px solid var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: #fff;
+}
+.balance-card {
+  background: linear-gradient(135deg, rgba(0,229,160,.1), rgba(26,140,255,.07));
+  border: 1px solid var(--border-accent);
+  border-radius: var(--r); padding: 18px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.balance-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.balance-amount { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--accent); }
+.balance-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.add-btn {
+  width: 48px; height: 48px; background: var(--accent); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: #000; font-weight: 700; flex-shrink: 0;
+  box-shadow: 0 0 24px rgba(0,229,160,.4);
+  transition: transform .15s;
+}
+.add-btn:active { transform: scale(.93); }
+
+.active-sess-card { margin: 0 16px 0; }
+.sess-topbar {
+  background: linear-gradient(90deg, rgba(0,229,160,.08), rgba(26,140,255,.05));
+  padding: 12px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-radius: var(--r) var(--r) 0 0;
+  border: 1px solid var(--border-accent); border-bottom: none;
+}
+.sess-body {
+  padding: 14px 18px 16px;
+  border: 1px solid var(--border-accent); border-top: none;
+  border-radius: 0 0 var(--r) var(--r);
+  background: var(--card);
+}
+.sess-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.big-timer-sm {
+  font-family: var(--mono); font-size: 32px; font-weight: 700;
+  color: var(--accent); text-align: center; padding: 12px;
+  background: var(--accent-dim); border-radius: var(--rs);
+  letter-spacing: 5px; margin-bottom: 12px;
+}
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; padding: 12px; }
+
+.qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 16px; }
+.qa-tile {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: border-color .2s;
+}
+.qa-tile:active { transform: scale(.97); }
+.qa-tile:hover { border-color: rgba(255,255,255,.14); }
+.qa-icon { width: 44px; height: 44px; border-radius: 13px; display:flex;align-items:center;justify-content:center; font-size:20px; flex-shrink:0; }
+.qa-label { font-size: 13px; font-weight: 700; }
+.qa-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 0 16px 24px; }
+.stat-cell { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 8px; text-align: center; }
+.stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+/* ── SCAN ── */
+.scan-wrap { display: flex; flex-direction: column; height: 100%; min-height: 680px; }
+.scan-header { padding: 14px 20px 10px; display:flex;align-items:center;gap:12px; }
+.back-btn { font-size: 20px; color: var(--accent); }
+.scan-camera-area {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(0,229,160,.03), transparent);
+}
+.qr-frame {
+  width: 230px; height: 230px; position: relative;
+  flex-shrink: 0;
+}
+.corner {
+  position: absolute; width: 40px; height: 40px;
+  border-color: var(--accent); border-style: solid;
+}
+.c-tl { top:0;left:0; border-width:3px 0 0 3px; border-radius:12px 0 0 0; }
+.c-tr { top:0;right:0; border-width:3px 3px 0 0; border-radius:0 12px 0 0; }
+.c-bl { bottom:0;left:0; border-width:0 0 3px 3px; border-radius:0 0 0 12px; }
+.c-br { bottom:0;right:0; border-width:0 3px 3px 0; border-radius:0 0 12px 0; }
+.scan-line {
+  position: absolute; left: 8px; right: 8px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: scanLine 2s ease-in-out infinite;
+}
+.qr-bg {
+  position: absolute; inset: 20px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+  opacity: .1;
+}
+.qr-cell { background: var(--text); border-radius: 3px; }
+.qr-cell:nth-child(even) { background: transparent; }
+.scan-hint { text-align: center; font-size: 13px; color: var(--muted); line-height: 1.8; }
+.meter-preview { margin: 0 16px; }
+.scan-footer { padding: 14px 16px 20px; }
+
+/* scan states */
+.scan-state { padding: 30px 24px; text-align: center; }
+.scan-state .big-emoji { font-size: 72px; margin-bottom: 16px; }
+.scan-state h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.scan-state p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.detail-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.detail-row .dl { font-size: 12px; color: var(--muted); }
+.detail-row .dv { font-size: 13px; font-weight: 700; }
+.detail-separator { height: 1px; background: var(--border); margin: 12px 0; }
+
+/* ── SESSION ── */
+.session-zone-header {
+  background: linear-gradient(135deg, #0d1a2e, #081420);
+  padding: 16px 20px 22px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.session-zone-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.session-zone-name { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.session-zone-sub { font-size: 12px; color: var(--muted); }
+.big-timer-wrap { text-align: center; padding: 24px 20px 8px; }
+.big-timer-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.big-timer {
+  font-family: var(--mono); font-size: 52px; font-weight: 700;
+  color: var(--accent); letter-spacing: 6px;
+  text-shadow: 0 0 40px rgba(0,229,160,.35);
+}
+.big-timer-cost { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.big-timer-cost strong { color: var(--text); font-family: var(--mono); font-size: 18px; }
+.sess-info-grid { padding: 0 16px 14px; }
+.sess-actions { padding: 0 16px 28px; display: flex; gap: 10px; }
+.sess-actions .btn { flex: 1; }
+
+/* ── WALLET ── */
+.wallet-header {
+  background: linear-gradient(135deg, #0d1a2e, #0a1218);
+  padding: 16px 20px 24px; text-align: center;
+}
+.wallet-balance-big {
+  font-family: var(--mono); font-size: 44px; font-weight: 700;
+  color: var(--accent); margin: 8px 0 4px;
+  text-shadow: 0 0 30px rgba(0,229,160,.3);
+}
+.wallet-sub { font-size: 12px; color: var(--muted); }
+
+.tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
+.tab-btn {
+  flex: 1; padding: 12px 4px; font-size: 11px; font-weight: 700;
+  color: var(--muted); border-bottom: 2px solid transparent; transition: all .2s;
+}
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; padding-bottom: 20px; }
+.tab-panel.active { display: block; animation: fadeIn .25s ease; }
+
+.quick-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 20px; }
+.amount-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--rs); padding: 16px; text-align: center;
+  font-family: var(--mono); font-size: 20px; font-weight: 700;
+  color: var(--accent); transition: all .2s;
+}
+.amount-btn:active { background: var(--accent-dim); border-color: var(--border-accent); transform: scale(.96); }
+
+.plan-card {
+  border: 1px solid var(--border); border-radius: var(--r);
+  padding: 18px 20px; margin: 0 16px 12px;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: all .2s;
+}
+.plan-card.selected {
+  border-color: var(--border-accent);
+  background: linear-gradient(135deg, rgba(0,229,160,.08), rgba(26,140,255,.05));
+}
+.plan-popular {
+  position: absolute; top: 0; right: 0;
+  background: var(--accent); color: #000;
+  font-size: 10px; font-weight: 700; padding: 4px 12px;
+  border-radius: 0 var(--r) 0 10px;
+}
+.plan-row { display: flex; justify-content: space-between; align-items: center; }
+.plan-name { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.plan-hours { font-size: 12px; color: var(--muted); }
+.plan-price { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--accent); }
+.plan-unit { font-size: 11px; color: var(--muted); }
+
+.txn-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.txn-icon { width: 44px; height: 44px; border-radius: 14px; display:flex;align-items:center;justify-content:center; font-size:20px; flex-shrink:0; }
+.txn-desc { font-size: 13px; font-weight: 700; }
+.txn-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.txn-amount { margin-right: auto; font-family: var(--mono); font-size: 15px; font-weight: 700; }
+body.ltr .txn-amount { margin-left: auto; margin-right: 0; }
+
+/* ── HISTORY ── */
+.hist-header {
+  background: linear-gradient(135deg, #0d1a2e, #0a1218);
+  padding: 16px 20px 20px;
+}
+.hist-stats { display: flex; gap: 12px; margin-top: 14px; }
+.hist-stat-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 12px;
+}
+.hist-filters { display: flex; gap: 8px; padding: 12px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+.hist-filter {
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  white-space: nowrap; transition: all .2s;
+}
+.hist-filter.active { background: var(--accent-dim); border-color: var(--border-accent); color: var(--accent); }
+
+.hist-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.hist-item:active { background: rgba(255,255,255,.02); }
+.hist-icon { width: 46px; height: 46px; border-radius: 14px; display:flex;align-items:center;justify-content:center; font-size:22px; flex-shrink:0; }
+.hist-zone { font-size: 13px; font-weight: 700; }
+.hist-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.hist-badges { display: flex; gap: 6px; margin-top: 6px; }
+.hist-cost { font-family: var(--mono); font-size: 15px; font-weight: 700; flex-shrink: 0; }
+body.ltr .hist-cost { margin-left: auto; }
+
+/* ── VEHICLES ── */
+.vehicles-wrap { padding-bottom: 20px; }
+.veh-item {
+  display: flex; align-items: center; gap: 14px;
+  margin: 0 16px 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 18px;
+}
+.veh-item.default { border-color: var(--border-accent); }
+.veh-emoji { font-size: 36px; flex-shrink: 0; }
+.veh-plate { font-family: var(--mono); font-size: 16px; font-weight: 700; }
+.veh-model { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.veh-badges { display: flex; gap: 6px; margin-top: 6px; }
+.veh-menu { margin-right: auto; font-size: 22px; color: var(--muted); padding: 4px 8px; }
+body.ltr .veh-menu { margin-left: auto; margin-right: 0; }
+
+/* ── PROFILE ── */
+.profile-header {
+  background: linear-gradient(135deg, #0d1a2e, #0a1218);
+  padding: 16px 20px 24px; text-align: center;
+}
+.avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 900; color: #000;
+  margin: 0 auto 12px;
+  box-shadow: 0 0 30px rgba(0,229,160,.3);
+}
+.profile-name { font-size: 20px; font-weight: 800; }
+.profile-phone { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.lang-selector { display: flex; gap: 8px; margin: 0 16px; }
+.lang-option {
+  flex: 1; padding: 10px 8px; border-radius: 12px; text-align: center;
+  border: 1px solid var(--border); background: var(--card); cursor: pointer;
+  transition: all .2s;
+}
+.lang-option.active { background: var(--accent-dim); border-color: var(--border-accent); }
+.lang-flag { font-size: 22px; }
+.lang-name { font-size: 10px; margin-top: 4px; font-weight: 700; color: var(--muted); }
+.lang-option.active .lang-name { color: var(--accent); }
+
+.setting-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background .15s;
+}
+.setting-item:active { background: rgba(255,255,255,.02); }
+.setting-icon { font-size: 20px; }
+.setting-label { font-size: 14px; font-weight: 600; flex: 1; }
+.setting-arrow { font-size: 16px; color: var(--muted); }
+body.ltr .setting-arrow { margin-left: auto; }
+
+/* ══════════════════════════════════════════
+   MODAL / BOTTOM SHEET
+══════════════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.6);
+  display: none; align-items: flex-end; justify-content: center;
+  z-index: 1000; backdrop-filter: blur(4px);
+}
+.overlay.open { display: flex; }
+.sheet {
+  background: var(--card); border-radius: 24px 24px 0 0;
+  padding: 16px 24px 36px; width: 100%; max-width: 390px;
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+.sheet-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+.toast {
+  position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--accent); color: #000;
+  padding: 12px 24px; border-radius: 50px;
+  font-weight: 800; font-size: 13px;
+  opacity: 0; transition: all .3s; z-index: 2000;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body class="rtl">
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- STOP SESSION MODAL -->
+<div class="overlay" id="stopModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="stopModalTitle">إيقاف الجلسة؟</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:24px" id="stopModalBody">ستُحسب التكلفة حتى هذه اللحظة.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-danger" style="flex:1" onclick="confirmStop()">⏹ إيقاف</button>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION SUMMARY MODAL -->
+<div class="overlay" id="summaryModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:60px">✅</div>
+      <h3 style="font-size:20px;font-weight:800;color:var(--accent);margin-top:12px" id="summaryTitle">انتهت الجلسة</h3>
+    </div>
+    <div id="summaryContent"></div>
+    <button class="btn btn-primary" style="margin-top:20px" onclick="document.getElementById('summaryModal').classList.remove('open')">تم ✓</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-wrapper">
+
+  <!-- Desktop side info -->
+  <div class="side-info">
+    <div style="font-size:48px;margin-bottom:8px">🅿️</div>
+    <h1>ParkSmart</h1>
+    <p>نظام إدارة المواقف الذكي بالجزائر<br>Système de stationnement intelligent<br>Smart Parking System</p>
+
+    <div class="side-feat">
+      <div class="side-feat-icon" style="background:var(--accent-dim)">📷</div>
+      <div class="side-feat-text"><strong>مسح QR Code</strong>ابدأ الوقوف بمسح رمز العداد</div>
+    </div>
+    <div class="side-feat">
+      <div class="side-feat-icon" style="background:var(--blue-dim)">⏱</div>
+      <div class="side-feat-text"><strong>مؤقت تلقائي</strong>حساب التكلفة كل 5 دقائق</div>
+    </div>
+    <div class="side-feat">
+      <div class="side-feat-icon" style="background:var(--gold-dim)">💳</div>
+      <div class="side-feat-text"><strong>دفع رقمي</strong>شحن الرصيد والاشتراكات الشهرية</div>
+    </div>
+    <div class="side-feat">
+      <div class="side-feat-icon" style="background:var(--warn-dim)">🇩🇿</div>
+      <div class="side-feat-text"><strong>3 لغات</strong>عربي · Français · English</div>
+    </div>
+
+    <div style="margin-top:24px;padding:14px 16px;background:var(--card);border-radius:14px;border:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">نموذج حي تفاعلي</div>
+      <div style="font-size:13px;font-weight:700">هذا التطبيق يعمل على الهاتف والحاسوب</div>
+    </div>
+  </div>
+
+  <!-- Phone -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="statusbar">
+        <span id="clock">9:41</span>
+        <span style="letter-spacing:3px">▲ ◼ ◼</span>
+      </div>
+
+      <!-- Language Bar -->
+      <div class="lang-bar">
+        <button class="lang-btn active" onclick="setLang('ar',this)">🇩🇿 العربية</button>
+        <button class="lang-btn" onclick="setLang('fr',this)">🇫🇷 Français</button>
+        <button class="lang-btn" onclick="setLang('en',this)">🇬🇧 English</button>
+      </div>
+
+      <!-- SCROLLABLE CONTENT -->
+      <div class="screen-scroll" id="screenScroll">
+
+        <!-- ══ SPLASH ══ -->
+        <div class="screen active" id="screen-splash" style="height:100%">
+          <div class="splash" style="height:580px">
+            <div class="splash-logo anim-scale">🅿️</div>
+            <h1 class="anim-up" style="animation-delay:.2s">ParkSmart</h1>
+            <p class="anim-up" style="animation-delay:.35s" id="splash-tag">نظام المواقف الذكي — الجزائر</p>
+            <div class="splash-loader anim-up" style="animation-delay:.5s">
+              <div class="splash-loader-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ LOGIN ══ -->
+        <div class="screen" id="screen-login">
+          <div class="login-wrap">
+            <div class="login-logo-sm">
+              <div class="logo-box">🅿️</div>
+              <h2>ParkSmart</h2>
+              <p id="login-tag">نظام المواقف الذكي</p>
+            </div>
+            <div class="login-field">
+              <label class="field-label" id="lbl-phone">رقم الهاتف</label>
+              <div class="input-with-icon">
+                <span class="ico">📞</span>
+                <input class="input-field mono" type="tel" value="0555 123 456" id="inp-phone">
+              </div>
+            </div>
+            <div class="login-field">
+              <label class="field-label" id="lbl-pass">كلمة المرور</label>
+              <div class="input-with-icon">
+                <span class="ico">🔒</span>
+                <input class="input-field" type="password" value="password123" id="inp-pass">
+              </div>
+            </div>
+            <div class="forgot-link"><a id="lnk-forgot">نسيت كلمة المرور؟</a></div>
+            <button class="btn btn-primary" id="btn-login" onclick="doLogin()">
+              <span id="login-label">تسجيل الدخول</span>
+            </button>
+            <p class="login-register-link"><span id="lbl-noacc">ليس لديك حساب؟</span> <a onclick="goTo('register')" id="lnk-register">إنشاء حساب</a></p>
+          </div>
+        </div>
+
+        <!-- ══ REGISTER ══ -->
+        <div class="screen" id="screen-register">
+          <div class="login-wrap">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+              <button onclick="goTo('login')" style="font-size:22px;color:var(--accent)">←</button>
+              <h2 style="font-size:22px;font-weight:800" id="lbl-register">إنشاء حساب</h2>
+            </div>
+            <div class="login-field">
+              <label class="field-label" id="lbl-fname">الاسم الكامل</label>
+              <div class="input-with-icon"><span class="ico">👤</span>
+                <input class="input-field" placeholder="أحمد بن كريم" id="reg-name">
+              </div>
+            </div>
+            <div class="login-field">
+              <label class="field-label" id="lbl-fphone">رقم الهاتف</label>
+              <div class="input-with-icon"><span class="ico">📞</span>
+                <input class="input-field mono" type="tel" placeholder="+213 555 xxx xxx" id="reg-phone">
+              </div>
+            </div>
+            <div class="login-field">
+              <label class="field-label">Email</label>
+              <div class="input-with-icon"><span class="ico">📧</span>
+                <input class="input-field" type="email" placeholder="email@example.com">
+              </div>
+            </div>
+            <div class="login-field">
+              <label class="field-label" id="lbl-fpass">كلمة المرور</label>
+              <div class="input-with-icon"><span class="ico">🔒</span>
+                <input class="input-field" type="password" placeholder="••••••••">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="doLogin()" id="btn-reg" style="margin-top:8px">إنشاء الحساب</button>
+          </div>
+        </div>
+
+        <!-- ══ HOME ══ -->
+        <div class="screen" id="screen-home">
+          <div class="home-header">
+            <div class="home-top">
+              <div>
+                <div class="home-greeting" id="lbl-hello">مرحباً،</div>
+                <div class="home-name" id="user-name">أحمد بن كريم 👋</div>
+              </div>
+              <div class="notif-btn"><span>🔔</span><span class="notif-badge">3</span></div>
+            </div>
+            <div class="balance-card">
+              <div>
+                <div class="balance-label" id="lbl-balance">الرصيد المتاح</div>
+                <div class="balance-amount" id="home-balance">$12.75</div>
+                <div class="balance-sub" id="home-balance-sub">~ 255 دقيقة وقوف</div>
+              </div>
+              <button class="add-btn" onclick="goToTab(3)">+</button>
+            </div>
+          </div>
+
+          <!-- Active session -->
+          <div id="home-sess-section" style="display:none">
+            <div class="section-title"><span id="lbl-active-sess">الجلسة النشطة</span></div>
+            <div class="active-sess-card">
+              <div class="sess-topbar">
+                <span class="badge badge-accent"><span class="pulse-dot" style="background:var(--accent)"></span><span id="lbl-sess-active">نشطة</span></span>
+                <span style="font-size:12px;color:var(--muted)" id="home-sess-zone">المنطقة B</span>
+              </div>
+              <div class="sess-body">
+                <div class="sess-row">
+                  <div class="info-cell"><label id="lbl-plate">لوحة السيارة</label><div class="val mono">123-ABC</div></div>
+                  <div class="info-cell"><label id="lbl-start">وقت البدء</label><div class="val" id="home-start-time">—</div></div>
+                </div>
+                <div class="big-timer-sm" id="home-timer">00:00:00</div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" onclick="goToTab(2)" id="btn-view-sess">عرض الجلسة</button>
+                  <button class="btn btn-danger" onclick="openStopModal()" id="btn-stop-home">إيقاف ⏹</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:4px"><span id="lbl-qa">إجراءات سريعة</span></div>
+          <div class="qa-grid">
+            <div class="qa-tile" onclick="goToTab(1)">
+              <div class="qa-icon" style="background:var(--accent-dim)">📷</div>
+              <div><div class="qa-label" id="qa-scan">مسح QR</div><div class="qa-sub" id="qa-scan-sub">بدء جلسة</div></div>
+            </div>
+            <div class="qa-tile" onclick="goToTab(4)">
+              <div class="qa-icon" style="background:var(--blue-dim)">📋</div>
+              <div><div class="qa-label" id="qa-hist">السجل</div><div class="qa-sub" id="qa-hist-sub">المواقف السابقة</div></div>
+            </div>
+            <div class="qa-tile" onclick="goToTab(3)">
+              <div class="qa-icon" style="background:var(--gold-dim)">💳</div>
+              <div><div class="qa-label" id="qa-wallet">المحفظة</div><div class="qa-sub" id="qa-wallet-sub">شحن الرصيد</div></div>
+            </div>
+            <div class="qa-tile" onclick="goTo('vehicles')">
+              <div class="qa-icon" style="background:var(--purple-dim)">🚗</div>
+              <div><div class="qa-label" id="qa-veh">سياراتي</div><div class="qa-sub" id="qa-veh-sub">إدارة اللوحات</div></div>
+            </div>
+          </div>
+
+          <div class="section-title"><span id="lbl-stats">إحصائياتي</span></div>
+          <div class="stat-grid">
+            <div class="stat-cell"><div class="stat-val" style="color:var(--accent)">47</div><div class="stat-label" id="stat-sess">جلسة</div></div>
+            <div class="stat-cell"><div class="stat-val" style="color:var(--blue)">$23.5</div><div class="stat-label" id="stat-month">هذا الشهر</div></div>
+            <div class="stat-cell"><div class="stat-val" style="color:var(--warn)">0</div><div class="stat-label" id="stat-viol">مخالفات</div></div>
+          </div>
+        </div>
+
+        <!-- ══ SCAN ══ -->
+        <div class="screen" id="screen-scan">
+          <div class="scan-wrap">
+            <div class="scan-header">
+              <span class="back-btn" onclick="goToTab(0)">←</span>
+              <h3 style="font-size:17px;font-weight:700" id="lbl-scan-title">مسح رمز QR</h3>
+            </div>
+
+            <!-- state: scanning -->
+            <div id="scan-view-scanning">
+              <div class="scan-camera-area">
+                <div class="qr-frame">
+                  <div class="corner c-tl"></div>
+                  <div class="corner c-tr"></div>
+                  <div class="corner c-bl"></div>
+                  <div class="corner c-br"></div>
+                  <div class="scan-line" id="scanLine"></div>
+                  <div class="qr-bg">
+                    <div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+                    <div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+                    <div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+                  </div>
+                </div>
+                <p class="scan-hint" id="lbl-scan-hint">وجّه الكاميرا نحو رمز QR<br>الموجود على العداد الذكي</p>
+              </div>
+              <div class="meter-preview">
+                <div class="card" style="padding:14px 16px">
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:10px" id="lbl-meter-info">معلومات العداد</div>
+                  <div style="display:flex;justify-content:space-between">
+                    <div class="info-cell"><label id="lbl-zone">المنطقة</label><div class="val">B — وسط المدينة</div></div>
+                    <div class="info-cell"><label id="lbl-meter">العداد</label><div class="val mono">#1283</div></div>
+                    <div class="info-cell"><label id="lbl-price">السعر</label><div class="val mono" style="color:var(--accent)">$0.25</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="scan-footer">
+                <button class="btn btn-primary" id="btn-doscan" onclick="doScan()">
+                  📷 <span id="lbl-scan-btn">مسح (محاكاة)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- state: verifying -->
+            <div id="scan-view-verifying" style="display:none">
+              <div class="scan-state anim-scale">
+                <div class="big-emoji">🔍</div>
+                <h3 id="lbl-verifying">جاري التحقق...</h3>
+                <div style="display:flex;justify-content:center"><div class="spinner" style="color:var(--accent);width:36px;height:36px;border-width:3px"></div></div>
+              </div>
+            </div>
+
+            <!-- state: confirmed -->
+            <div id="scan-view-confirmed" style="display:none">
+              <div class="scan-state anim-scale" style="padding-top:20px">
+                <div class="big-emoji">✅</div>
+                <h3 style="color:var(--accent)" id="lbl-scan-ok">تم التحقق!</h3>
+                <div class="card accent" style="text-align:right;margin:0 0 20px">
+                  <div class="detail-row">
+                    <span class="dl" id="lbl-d-zone">المنطقة</span>
+                    <span class="dv">B — وسط المدينة</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="dl" id="lbl-d-meter">رقم العداد</span>
+                    <span class="dv mono">#1283</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="dl" id="lbl-d-price">السعر / 5د</span>
+                    <span class="dv mono" style="color:var(--accent)">$0.25</span>
+                  </div>
+                  <div class="detail-separator"></div>
+                  <div class="detail-row">
+                    <span class="dl" id="lbl-d-plate">لوحة السيارة</span>
+                    <span class="dv mono">123-ABC</span>
+                  </div>
+                </div>
+                <button class="btn btn-primary" id="btn-start-sess" onclick="startSession()"><span id="lbl-start-park">ابدأ الوقوف 🚀</span></button>
+                <button class="btn btn-ghost" onclick="resetScan()" style="margin-top:10px" id="btn-cancel-scan">إلغاء</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SESSION ══ -->
+        <div class="screen" id="screen-session">
+          <div id="no-session-view" style="padding:60px 32px;text-align:center">
+            <div style="font-size:72px;margin-bottom:20px">🅿️</div>
+            <h3 style="font-size:20px;font-weight:800;margin-bottom:10px" id="lbl-no-sess">لا توجد جلسة نشطة</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:28px" id="lbl-start-parking">ابدأ الوقوف بمسح رمز QR</p>
+            <button class="btn btn-primary" onclick="goToTab(1)" style="max-width:200px;margin:0 auto" id="btn-go-scan">📷 مسح QR</button>
+          </div>
+          <div id="active-session-view" style="display:none">
+            <div class="session-zone-header">
+              <div class="badge badge-accent" style="margin-bottom:10px"><span class="pulse-dot" style="background:var(--accent)"></span><span id="lbl-sess-badge">نشطة</span></div>
+              <div class="session-zone-name" id="sess-zone-name">المنطقة B — وسط المدينة</div>
+              <div class="session-zone-sub" id="sess-zone-sub">العداد #1283 — الجزائر العاصمة</div>
+            </div>
+            <div class="big-timer-wrap">
+              <div class="big-timer-label" id="lbl-elapsed">الوقت المنقضي</div>
+              <div class="big-timer" id="big-timer">00:00:00</div>
+              <div class="big-timer-cost" id="sess-cost-display"><span id="lbl-curr-cost">التكلفة الحالية</span>: <strong id="sess-cost">$0.00</strong></div>
+            </div>
+            <div style="padding:4px 20px 14px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px">
+                <span id="sess-period-label">الفترة الحالية (0/5 دق)</span>
+                <span style="color:var(--accent)">$0.25 <span id="lbl-next">قادمة</span></span>
+              </div>
+              <div class="prog-bar"><div class="prog-fill" id="period-prog" style="width:0%"></div></div>
+            </div>
+            <div class="sess-info-grid">
+              <div class="grid-2">
+                <div class="card"><div class="info-cell"><label id="lbl-s-plate">لوحة السيارة</label><div class="val mono">123-ABC</div></div></div>
+                <div class="card"><div class="info-cell"><label id="lbl-s-meter">رقم العداد</label><div class="val mono">#1283</div></div></div>
+                <div class="card"><div class="info-cell"><label id="lbl-s-start">وقت البدء</label><div class="val" id="sess-start-disp">—</div></div></div>
+                <div class="card"><div class="info-cell"><label id="lbl-s-price">السعر / 5 دق</label><div class="val mono" style="color:var(--accent)">$0.25</div></div></div>
+              </div>
+              <div class="card accent" style="margin-top:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:12px;color:var(--muted)" id="lbl-s-balance">الرصيد المتبقي</span>
+                  <span class="mono" style="font-size:20px;font-weight:700;color:var(--accent)" id="sess-balance">$12.75</span>
+                </div>
+              </div>
+            </div>
+            <div class="sess-actions">
+              <button class="btn btn-ghost" id="btn-extend">⏸ <span id="lbl-extend">تمديد</span></button>
+              <button class="btn btn-danger" onclick="openStopModal()" id="btn-stop-sess">⏹ <span id="lbl-stop">إيقاف الجلسة</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ WALLET ══ -->
+        <div class="screen" id="screen-wallet">
+          <div class="wallet-header">
+            <div style="font-size:12px;color:var(--muted)" id="lbl-avail-bal">الرصيد المتاح</div>
+            <div class="wallet-balance-big" id="wallet-balance">$12.75</div>
+            <div class="wallet-sub" id="wallet-sub">~ 255 دقيقة وقوف</div>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0,this)" id="tab-recharge">شحن سريع</button>
+            <button class="tab-btn" onclick="switchTab(1,this)" id="tab-plans">الاشتراكات</button>
+            <button class="tab-btn" onclick="switchTab(2,this)" id="tab-history">المعاملات</button>
+          </div>
+          <!-- Recharge Tab -->
+          <div class="tab-panel active" id="wallet-tab-0">
+            <div class="section-title"><span id="lbl-quick-rech">شحن سريع</span></div>
+            <div class="quick-amounts">
+              <div class="amount-btn" onclick="doRecharge(5)">$5</div>
+              <div class="amount-btn" onclick="doRecharge(10)">$10</div>
+              <div class="amount-btn" onclick="doRecharge(20)">$20</div>
+              <div class="amount-btn" onclick="doRecharge(50)">$50</div>
+            </div>
+            <div class="section-title"><span id="lbl-custom">مبلغ مخصص</span></div>
+            <div style="display:flex;gap:10px;padding:0 16px">
+              <input class="input-field mono" type="number" placeholder="25.00" id="custom-amount" style="flex:1">
+              <button class="btn btn-primary" onclick="doRecharge()" style="width:auto;padding:0 18px" id="btn-rech">شحن</button>
+            </div>
+            <div class="section-title" style="margin-top:16px"><span id="lbl-pay-method">طريقة الدفع</span></div>
+            <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px">
+              <div class="card accent" style="display:flex;align-items:center;gap:14px;padding:14px 16px">
+                <span style="font-size:22px">💳</span>
+                <div><div style="font-size:13px;font-weight:700" id="pm-card">بطاقة بنكية</div><div style="font-size:11px;color:var(--muted)">Visa / Mastercard</div></div>
+                <span style="margin-right:auto;color:var(--accent)">✓</span>
+              </div>
+              <div class="card" style="display:flex;align-items:center;gap:14px;padding:14px 16px">
+                <span style="font-size:22px">🏦</span>
+                <div><div style="font-size:13px;font-weight:700" id="pm-bank">تحويل بنكي</div><div style="font-size:11px;color:var(--muted)">CPA / BNA / BDL</div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Plans Tab -->
+          <div class="tab-panel" id="wallet-tab-1">
+            <div style="height:12px"></div>
+            <div class="plan-card" id="plan-basic" onclick="selectPlan('basic')">
+              <div class="plan-row">
+                <div><div class="plan-name" id="plan-basic-name">الأساسي</div><div class="plan-hours">30 <span id="lbl-hpm">ساعة شهرياً</span></div></div>
+                <div style="text-align:left"><div class="plan-price">$10</div><div class="plan-unit">/شهر</div></div>
+              </div>
+            </div>
+            <div class="plan-card" id="plan-advanced" onclick="selectPlan('advanced')">
+              <div class="plan-popular">⭐ <span id="lbl-popular">الأكثر شعبية</span></div>
+              <div style="height:24px"></div>
+              <div class="plan-row">
+                <div><div class="plan-name" id="plan-adv-name">المتقدم</div><div class="plan-hours">70 <span id="lbl-hpm2">ساعة شهرياً</span></div></div>
+                <div style="text-align:left"><div class="plan-price">$20</div><div class="plan-unit">/شهر</div></div>
+              </div>
+            </div>
+            <div style="padding:8px 16px" id="plan-action" style="display:none">
+              <button class="btn btn-primary" id="btn-subscribe" onclick="showToast('✅ تم الاشتراك!')" style="display:none" id="lbl-subscribe">اشتراك</button>
+            </div>
+          </div>
+          <!-- History Tab -->
+          <div class="tab-panel" id="wallet-tab-2">
+            <div id="txn-list"></div>
+          </div>
+        </div>
+
+        <!-- ══ HISTORY ══ -->
+        <div class="screen" id="screen-history">
+          <div class="hist-header">
+            <h2 style="font-size:22px;font-weight:800" id="lbl-park-hist">سجل المواقف</h2>
+            <div class="hist-stats">
+              <div class="hist-stat-pill" style="background:var(--accent-dim);border:1px solid rgba(0,229,160,.2)">
+                <span class="mono" style="font-size:15px;font-weight:700;color:var(--accent)" id="hist-total-count">3</span>
+                <span style="font-size:11px;color:var(--muted)" id="lbl-total-sess">جلسة</span>
+              </div>
+              <div class="hist-stat-pill" style="background:var(--blue-dim);border:1px solid rgba(26,140,255,.2)">
+                <span class="mono" style="font-size:15px;font-weight:700;color:var(--blue)" id="hist-total-paid">$7.75</span>
+                <span style="font-size:11px;color:var(--muted)" id="lbl-total-paid">إجمالي</span>
+              </div>
+            </div>
+          </div>
+          <div class="hist-filters">
+            <div class="hist-filter active" id="lbl-filt-all">الكل</div>
+            <div class="hist-filter" id="lbl-filt-comp">مكتملة</div>
+            <div class="hist-filter" id="lbl-filt-viol">مخالفات</div>
+          </div>
+          <div id="hist-list"></div>
+        </div>
+
+        <!-- ══ VEHICLES ══ -->
+        <div class="screen" id="screen-vehicles">
+          <div style="padding:14px 20px;display:flex;align-items:center;gap:12px">
+            <span style="font-size:22px;color:var(--accent);cursor:pointer" onclick="goToTab(0)">←</span>
+            <h3 style="font-size:17px;font-weight:700;flex:1" id="lbl-my-veh">سياراتي</h3>
+            <button class="badge badge-accent" onclick="showToast('قريباً — إضافة سيارة')">+ <span id="lbl-add-veh">إضافة</span></button>
+          </div>
+          <div class="vehicles-wrap" id="veh-list"></div>
+        </div>
+
+        <!-- ══ PROFILE ══ -->
+        <div class="screen" id="screen-profile">
+          <div class="profile-header">
+            <div class="avatar" id="avatar-letter">أ</div>
+            <div class="profile-name" id="profile-name">أحمد بن كريم</div>
+            <div class="profile-phone">0555 123 456</div>
+          </div>
+
+          <div class="section-title" style="margin-top:4px"><span id="lbl-lang-set">اللغة</span></div>
+          <div class="lang-selector">
+            <div class="lang-option active" onclick="setLangFromProfile('ar',this)">
+              <div class="lang-flag">🇩🇿</div>
+              <div class="lang-name">العربية</div>
+            </div>
+            <div class="lang-option" onclick="setLangFromProfile('fr',this)">
+              <div class="lang-flag">🇫🇷</div>
+              <div class="lang-name">Français</div>
+            </div>
+            <div class="lang-option" onclick="setLangFromProfile('en',this)">
+              <div class="lang-flag">🇬🇧</div>
+              <div class="lang-name">English</div>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:12px"><span id="lbl-settings">الإعدادات</span></div>
+          <div class="setting-item"><span class="setting-icon">🔒</span><span class="setting-label" id="set-pass">تغيير كلمة المرور</span><span class="setting-arrow">›</span></div>
+          <div class="setting-item" onclick="goTo('vehicles')"><span class="setting-icon">🚗</span><span class="setting-label" id="set-veh">سياراتي</span><span class="setting-arrow">›</span></div>
+          <div class="setting-item"><span class="setting-icon">🔔</span><span class="setting-label" id="set-notif">التنبيهات</span><span class="setting-arrow">›</span></div>
+          <div class="setting-item"><span class="setting-icon">📄</span><span class="setting-label" id="set-priv">سياسة الخصوصية</span><span class="setting-arrow">›</span></div>
+          <div class="setting-item"><span class="setting-icon">ℹ️</span><span class="setting-label" id="set-about">حول التطبيق</span><span class="setting-arrow">›</span></div>
+          <div style="padding:16px">
+            <button class="btn btn-danger" onclick="doLogout()" id="btn-logout">تسجيل الخروج</button>
+          </div>
+          <div style="text-align:center;padding:0 20px 30px;font-size:11px;color:var(--muted)">ParkSmart v1.0.0 — الجزائر 🇩🇿</div>
+        </div>
+
+      </div><!-- end screen-scroll -->
+
+      <!-- BOTTOM NAV -->
+      <div class="bottom-nav" id="bottomNav" style="display:none">
+        <button class="nav-btn active" onclick="goToTab(0)" id="nav-0">
+          <span class="nav-icon">🏠</span><span id="nav-lbl-home">الرئيسية</span>
+        </button>
+        <button class="nav-btn" onclick="goToTab(1)" id="nav-1">
+          <span class="nav-icon">📷</span><span id="nav-lbl-scan">مسح</span>
+        </button>
+        <button class="nav-btn" onclick="goToTab(2)" id="nav-2">
+          <span class="nav-icon">⏱</span><span id="nav-lbl-sess">الجلسة</span>
+          <span class="nav-dot" id="sess-dot" style="display:none"></span>
+        </button>
+        <button class="nav-btn" onclick="goToTab(3)" id="nav-3">
+          <span class="nav-icon">💳</span><span id="nav-lbl-wallet">المحفظة</span>
+        </button>
+        <button class="nav-btn" onclick="goToTab(4)" id="nav-4">
+          <span class="nav-icon">📋</span><span id="nav-lbl-hist">السجل</span>
+        </button>
+      </div>
+
+    </div><!-- end phone -->
+  </div><!-- end phone-wrap -->
+</div><!-- end app-wrapper -->
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+const STATE = {
+  lang: 'ar',
+  balance: 12.75,
+  session: null,       // active session
+  sessionTimer: null,
+  currentTab: -1,      // -1 = splash/login
+  selectedPlan: null,
+  history: [
+    { zone:'المنطقة B — وسط المدينة', zoneF:'Zone B — Centre-ville', zoneE:'Zone B — Downtown',
+      date:'اليوم', duration:30, cost:1.50, status:'completed' },
+    { zone:'المنطقة A — الميناء', zoneF:'Zone A — Port', zoneE:'Zone A — Port',
+      date:'أمس', duration:75, cost:3.75, status:'completed' },
+    { zone:'المنطقة C — المطار', zoneF:'Zone C — Aéroport', zoneE:'Zone C — Airport',
+      date:'18/02', duration:0, cost:25, status:'violation' },
+    { zone:'المنطقة B — وسط المدينة', zoneF:'Zone B — Centre-ville', zoneE:'Zone B — Downtown',
+      date:'15/02', duration:50, cost:2.50, status:'completed' },
+  ],
+  payments: [
+    { type:'credit', icon:'⬆️', desc:'شحن', descF:'Recharge', descE:'Top-Up', amount:10, date:'اليوم' },
+    { type:'debit',  icon:'🅿️', desc:'وقوف — المنطقة B', descF:'Parking — Zone B', descE:'Parking — Zone B', amount:1.50, date:'أمس' },
+    { type:'credit', icon:'⬆️', desc:'شحن', descF:'Recharge', descE:'Top-Up', amount:20, date:'15/02' },
+    { type:'debit',  icon:'🅿️', desc:'وقوف — المنطقة A', descF:'Parking — Zone A', descE:'Parking — Zone A', amount:3.75, date:'14/02' },
+  ],
+  vehicles: [
+    { plate:'123-ABC', model:'Toyota Camry 2021', type:'🚗', isDefault:true },
+    { plate:'456-DEF', model:'Hyundai Elantra 2019', type:'🚗', isDefault:false },
+  ]
+};
+
+// ══════════════════════════════════════════
+//  TRANSLATIONS
+// ══════════════════════════════════════════
+const T = {
+  ar: {
+    dir:'rtl',
+    splash_tag:'نظام المواقف الذكي — الجزائر',
+    login_tag:'نظام المواقف الذكي',
+    lbl_phone:'رقم الهاتف', lbl_pass:'كلمة المرور',
+    lbl_forgot:'نسيت كلمة المرور؟',
+    btn_login:'تسجيل الدخول', lbl_noacc:'ليس لديك حساب؟', lnk_reg:'إنشاء حساب',
+    lbl_register:'إنشاء حساب', lbl_fname:'الاسم الكامل', lbl_fphone:'رقم الهاتف', lbl_fpass:'كلمة المرور',
+    btn_reg:'إنشاء الحساب',
+    lbl_hello:'مرحباً،', lbl_balance:'الرصيد المتاح',
+    lbl_active_sess:'الجلسة النشطة', lbl_sess_active:'نشطة',
+    lbl_plate:'لوحة السيارة', lbl_start:'وقت البدء',
+    btn_view_sess:'عرض الجلسة', btn_stop_home:'إيقاف ⏹',
+    lbl_qa:'إجراءات سريعة',
+    qa_scan:'مسح QR', qa_scan_sub:'بدء جلسة',
+    qa_hist:'السجل', qa_hist_sub:'المواقف السابقة',
+    qa_wallet:'المحفظة', qa_wallet_sub:'شحن الرصيد',
+    qa_veh:'سياراتي', qa_veh_sub:'إدارة اللوحات',
+    lbl_stats:'إحصائياتي', stat_sess:'جلسة', stat_month:'هذا الشهر', stat_viol:'مخالفات',
+    lbl_scan_title:'مسح رمز QR',
+    lbl_scan_hint:'وجّه الكاميرا نحو رمز QR\nالموجود على العداد الذكي',
+    lbl_meter_info:'معلومات العداد',
+    lbl_zone:'المنطقة', lbl_meter:'العداد', lbl_price:'السعر',
+    lbl_scan_btn:'مسح (محاكاة)',
+    lbl_verifying:'جاري التحقق...',
+    lbl_scan_ok:'تم التحقق!',
+    lbl_d_zone:'المنطقة', lbl_d_meter:'رقم العداد', lbl_d_price:'السعر / 5د', lbl_d_plate:'لوحة السيارة',
+    lbl_start_park:'ابدأ الوقوف 🚀', btn_cancel_scan:'إلغاء',
+    lbl_no_sess:'لا توجد جلسة نشطة', lbl_start_parking:'ابدأ الوقوف بمسح رمز QR',
+    btn_go_scan:'📷 مسح QR',
+    lbl_sess_badge:'نشطة',
+    lbl_elapsed:'الوقت المنقضي', lbl_curr_cost:'التكلفة الحالية', lbl_next:'قادمة',
+    lbl_s_plate:'لوحة السيارة', lbl_s_meter:'رقم العداد', lbl_s_start:'وقت البدء',
+    lbl_s_price:'السعر / 5 دق', lbl_s_balance:'الرصيد المتبقي',
+    btn_extend:'⏸ تمديد', lbl_extend:'تمديد', lbl_stop:'إيقاف الجلسة',
+    lbl_avail_bal:'الرصيد المتاح', wallet_sub:'دقيقة وقوف',
+    tab_recharge:'شحن سريع', tab_plans:'الاشتراكات', tab_history:'المعاملات',
+    lbl_quick_rech:'شحن سريع', lbl_custom:'مبلغ مخصص',
+    lbl_pay_method:'طريقة الدفع', pm_card:'بطاقة بنكية', pm_bank:'تحويل بنكي',
+    plan_basic_name:'الأساسي', plan_adv_name:'المتقدم',
+    lbl_hpm:'ساعة شهرياً', lbl_hpm2:'ساعة شهرياً',
+    lbl_popular:'الأكثر شعبية',
+    lbl_subscribe:'اشتراك',
+    lbl_park_hist:'سجل المواقف',
+    lbl_total_sess:'جلسة', lbl_total_paid:'إجمالي',
+    lbl_filt_all:'الكل', lbl_filt_comp:'مكتملة', lbl_filt_viol:'مخالفات',
+    lbl_my_veh:'سياراتي', lbl_add_veh:'إضافة',
+    lbl_default:'افتراضية', lbl_car:'سيارة',
+    lbl_lang_set:'اللغة', lbl_settings:'الإعدادات',
+    set_pass:'تغيير كلمة المرور', set_veh:'سياراتي', set_notif:'التنبيهات',
+    set_priv:'سياسة الخصوصية', set_about:'حول التطبيق',
+    btn_logout:'تسجيل الخروج',
+    nav_home:'الرئيسية', nav_scan:'مسح', nav_sess:'الجلسة', nav_wallet:'المحفظة', nav_hist:'السجل',
+    stop_title:'إيقاف الجلسة؟', stop_body:'ستُحسب التكلفة حتى هذه اللحظة.',
+    btn_stop_confirm:'⏹ إيقاف', btn_cancel:'إلغاء',
+    summary_title:'انتهت الجلسة ✅',
+    btn_rech:'شحن', btn_done:'تم ✓',
+    hist_completed:'مكتملة', hist_violation:'مخالفة',
+    btn_doscan:'مسح (محاكاة)',
+    sess_zone_default:'المنطقة B — وسط المدينة',
+  },
+  fr: {
+    dir:'ltr',
+    splash_tag:'Système de stationnement intelligent — Alger',
+    login_tag:'Système de stationnement intelligent',
+    lbl_phone:'Numéro de téléphone', lbl_pass:'Mot de passe',
+    lbl_forgot:'Mot de passe oublié ?',
+    btn_login:'Se connecter', lbl_noacc:'Pas de compte ?', lnk_reg:'Créer un compte',
+    lbl_register:'Créer un compte', lbl_fname:'Nom complet', lbl_fphone:'Téléphone', lbl_fpass:'Mot de passe',
+    btn_reg:'Créer le compte',
+    lbl_hello:'Bonjour,', lbl_balance:'Solde disponible',
+    lbl_active_sess:'Session active', lbl_sess_active:'Active',
+    lbl_plate:'Plaque', lbl_start:'Heure de début',
+    btn_view_sess:'Voir session', btn_stop_home:'Arrêter ⏹',
+    lbl_qa:'Actions rapides',
+    qa_scan:'Scanner QR', qa_scan_sub:'Démarrer',
+    qa_hist:'Historique', qa_hist_sub:'Sessions précédentes',
+    qa_wallet:'Portefeuille', qa_wallet_sub:'Recharger',
+    qa_veh:'Mes véhicules', qa_veh_sub:'Gérer',
+    lbl_stats:'Mes statistiques', stat_sess:'sessions', stat_month:'Ce mois', stat_viol:'Infractions',
+    lbl_scan_title:'Scanner QR Code',
+    lbl_scan_hint:'Pointez la caméra vers le QR Code\nde l\'horodateur',
+    lbl_meter_info:'Informations',
+    lbl_zone:'Zone', lbl_meter:'Horodateur', lbl_price:'Tarif',
+    lbl_scan_btn:'Scanner (simulation)',
+    lbl_verifying:'Vérification...',
+    lbl_scan_ok:'Vérifié !',
+    lbl_d_zone:'Zone', lbl_d_meter:'N° horodateur', lbl_d_price:'Tarif / 5min', lbl_d_plate:'Plaque',
+    lbl_start_park:'Démarrer 🚀', btn_cancel_scan:'Annuler',
+    lbl_no_sess:'Aucune session active', lbl_start_parking:'Commencez par scanner un QR Code',
+    btn_go_scan:'📷 Scanner QR',
+    lbl_sess_badge:'Active',
+    lbl_elapsed:'Temps écoulé', lbl_curr_cost:'Coût actuel', lbl_next:'suivant',
+    lbl_s_plate:'Plaque', lbl_s_meter:'Horodateur', lbl_s_start:'Heure début',
+    lbl_s_price:'Tarif / 5 min', lbl_s_balance:'Solde restant',
+    btn_extend:'⏸ Pause', lbl_extend:'Pause', lbl_stop:'Arrêter',
+    lbl_avail_bal:'Solde disponible', wallet_sub:'minutes de stationnement',
+    tab_recharge:'Recharge', tab_plans:'Abonnements', tab_history:'Transactions',
+    lbl_quick_rech:'Recharge rapide', lbl_custom:'Montant personnalisé',
+    lbl_pay_method:'Moyen de paiement', pm_card:'Carte bancaire', pm_bank:'Virement bancaire',
+    plan_basic_name:'Basique', plan_adv_name:'Avancé',
+    lbl_hpm:'h / mois', lbl_hpm2:'h / mois',
+    lbl_popular:'Le plus populaire',
+    lbl_subscribe:'S\'abonner',
+    lbl_park_hist:'Historique',
+    lbl_total_sess:'sessions', lbl_total_paid:'Total',
+    lbl_filt_all:'Tout', lbl_filt_comp:'Terminées', lbl_filt_viol:'Infractions',
+    lbl_my_veh:'Mes véhicules', lbl_add_veh:'Ajouter',
+    lbl_default:'Par défaut', lbl_car:'Voiture',
+    lbl_lang_set:'Langue', lbl_settings:'Paramètres',
+    set_pass:'Changer le mot de passe', set_veh:'Mes véhicules', set_notif:'Notifications',
+    set_priv:'Confidentialité', set_about:'À propos',
+    btn_logout:'Se déconnecter',
+    nav_home:'Accueil', nav_scan:'Scanner', nav_sess:'Session', nav_wallet:'Portefeuille', nav_hist:'Historique',
+    stop_title:'Arrêter la session ?', stop_body:'Le coût sera calculé jusqu\'à maintenant.',
+    btn_stop_confirm:'⏹ Arrêter', btn_cancel:'Annuler',
+    summary_title:'Session terminée ✅',
+    btn_rech:'Recharger', btn_done:'Terminé ✓',
+    hist_completed:'Terminée', hist_violation:'Infraction',
+    btn_doscan:'Scanner (simulation)',
+    sess_zone_default:'Zone B — Centre-ville',
+  },
+  en: {
+    dir:'ltr',
+    splash_tag:'Smart Parking System — Algeria',
+    login_tag:'Smart Parking System',
+    lbl_phone:'Phone Number', lbl_pass:'Password',
+    lbl_forgot:'Forgot Password?',
+    btn_login:'Sign In', lbl_noacc:'Don\'t have an account?', lnk_reg:'Create Account',
+    lbl_register:'Create Account', lbl_fname:'Full Name', lbl_fphone:'Phone', lbl_fpass:'Password',
+    btn_reg:'Create Account',
+    lbl_hello:'Hello,', lbl_balance:'Available Balance',
+    lbl_active_sess:'Active Session', lbl_sess_active:'Active',
+    lbl_plate:'License Plate', lbl_start:'Start Time',
+    btn_view_sess:'View Session', btn_stop_home:'Stop ⏹',
+    lbl_qa:'Quick Actions',
+    qa_scan:'Scan QR', qa_scan_sub:'Start Session',
+    qa_hist:'History', qa_hist_sub:'Past Sessions',
+    qa_wallet:'Wallet', qa_wallet_sub:'Recharge',
+    qa_veh:'My Vehicles', qa_veh_sub:'Manage',
+    lbl_stats:'My Stats', stat_sess:'Sessions', stat_month:'This Month', stat_viol:'Violations',
+    lbl_scan_title:'Scan QR Code',
+    lbl_scan_hint:'Point the camera at the QR Code\non the smart meter',
+    lbl_meter_info:'Meter Information',
+    lbl_zone:'Zone', lbl_meter:'Meter', lbl_price:'Price',
+    lbl_scan_btn:'Scan (Simulation)',
+    lbl_verifying:'Verifying...',
+    lbl_scan_ok:'Verified!',
+    lbl_d_zone:'Zone', lbl_d_meter:'Meter No.', lbl_d_price:'Price / 5min', lbl_d_plate:'Plate',
+    lbl_start_park:'Start Parking 🚀', btn_cancel_scan:'Cancel',
+    lbl_no_sess:'No Active Session', lbl_start_parking:'Start by scanning a QR Code',
+    btn_go_scan:'📷 Scan QR',
+    lbl_sess_badge:'Active',
+    lbl_elapsed:'Elapsed Time', lbl_curr_cost:'Current Cost', lbl_next:'next',
+    lbl_s_plate:'License Plate', lbl_s_meter:'Meter No.', lbl_s_start:'Start Time',
+    lbl_s_price:'Price / 5 min', lbl_s_balance:'Remaining Balance',
+    btn_extend:'⏸ Pause', lbl_extend:'Pause', lbl_stop:'Stop Session',
+    lbl_avail_bal:'Available Balance', wallet_sub:'minutes of parking',
+    tab_recharge:'Quick Top-Up', tab_plans:'Subscriptions', tab_history:'Transactions',
+    lbl_quick_rech:'Quick Top-Up', lbl_custom:'Custom Amount',
+    lbl_pay_method:'Payment Method', pm_card:'Credit Card', pm_bank:'Bank Transfer',
+    plan_basic_name:'Basic', plan_adv_name:'Advanced',
+    lbl_hpm:'h / month', lbl_hpm2:'h / month',
+    lbl_popular:'Most Popular',
+    lbl_subscribe:'Subscribe',
+    lbl_park_hist:'Parking History',
+    lbl_total_sess:'Sessions', lbl_total_paid:'Total',
+    lbl_filt_all:'All', lbl_filt_comp:'Completed', lbl_filt_viol:'Violations',
+    lbl_my_veh:'My Vehicles', lbl_add_veh:'Add',
+    lbl_default:'Default', lbl_car:'Car',
+    lbl_lang_set:'Language', lbl_settings:'Settings',
+    set_pass:'Change Password', set_veh:'My Vehicles', set_notif:'Notifications',
+    set_priv:'Privacy Policy', set_about:'About',
+    btn_logout:'Sign Out',
+    nav_home:'Home', nav_scan:'Scan', nav_sess:'Session', nav_wallet:'Wallet', nav_hist:'History',
+    stop_title:'Stop Session?', stop_body:'Cost will be calculated up to now.',
+    btn_stop_confirm:'⏹ Stop', btn_cancel:'Cancel',
+    summary_title:'Session Ended ✅',
+    btn_rech:'Recharge', btn_done:'Done ✓',
+    hist_completed:'Completed', hist_violation:'Violation',
+    btn_doscan:'Scan (Simulation)',
+    sess_zone_default:'Zone B — Downtown',
+  }
+};
+
+// ══════════════════════════════════════════
+//  LANGUAGE
+// ══════════════════════════════════════════
+function setLang(code, btn) {
+  STATE.lang = code;
+  const t = T[code];
+
+  // direction
+  document.body.className = t.dir === 'rtl' ? 'rtl' : 'ltr';
+  document.documentElement.lang = code;
+  document.documentElement.dir = t.dir;
+
+  // update lang bar buttons
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  // apply all text
+  const map = {
+    'splash-tag': t.splash_tag, 'login-tag': t.login_tag,
+    'lbl-phone': t.lbl_phone, 'lbl-pass': t.lbl_pass,
+    'lbl-forgot': t.lbl_forgot, 'login-label': t.btn_login,
+    'lbl-noacc': t.lbl_noacc, 'lnk-register': t.lnk_reg,
+    'lbl-register': t.lbl_register, 'lbl-fname': t.lbl_fname,
+    'lbl-fphone': t.lbl_fphone, 'lbl-fpass': t.lbl_fpass,
+    'btn-reg': t.btn_reg,
+    'lbl-hello': t.lbl_hello, 'lbl-balance': t.lbl_balance,
+    'lbl-active-sess': t.lbl_active_sess, 'lbl-sess-active': t.lbl_sess_active,
+    'lbl-plate': t.lbl_plate, 'lbl-start': t.lbl_start,
+    'btn-view-sess': t.btn_view_sess, 'btn-stop-home': t.btn_stop_home,
+    'lbl-qa': t.lbl_qa,
+    'qa-scan': t.qa_scan, 'qa-scan-sub': t.qa_scan_sub,
+    'qa-hist': t.qa_hist, 'qa-hist-sub': t.qa_hist_sub,
+    'qa-wallet': t.qa_wallet, 'qa-wallet-sub': t.qa_wallet_sub,
+    'qa-veh': t.qa_veh, 'qa-veh-sub': t.qa_veh_sub,
+    'lbl-stats': t.lbl_stats, 'stat-sess': t.stat_sess,
+    'stat-month': t.stat_month, 'stat-viol': t.stat_viol,
+    'lbl-scan-title': t.lbl_scan_title,
+    'lbl-scan-hint': t.lbl_scan_hint,
+    'lbl-meter-info': t.lbl_meter_info,
+    'lbl-zone': t.lbl_zone, 'lbl-meter': t.lbl_meter, 'lbl-price': t.lbl_price,
+    'lbl-scan-btn': t.lbl_scan_btn, 'lbl-verifying': t.lbl_verifying,
+    'lbl-scan-ok': t.lbl_scan_ok,
+    'lbl-d-zone': t.lbl_d_zone, 'lbl-d-meter': t.lbl_d_meter,
+    'lbl-d-price': t.lbl_d_price, 'lbl-d-plate': t.lbl_d_plate,
+    'lbl-start-park': t.lbl_start_park, 'btn-cancel-scan': t.btn_cancel_scan,
+    'lbl-no-sess': t.lbl_no_sess, 'lbl-start-parking': t.lbl_start_parking,
+    'btn-go-scan': t.btn_go_scan, 'lbl-sess-badge': t.lbl_sess_badge,
+    'lbl-elapsed': t.lbl_elapsed, 'lbl-curr-cost': t.lbl_curr_cost, 'lbl-next': t.lbl_next,
+    'lbl-s-plate': t.lbl_s_plate, 'lbl-s-meter': t.lbl_s_meter,
+    'lbl-s-start': t.lbl_s_start, 'lbl-s-price': t.lbl_s_price, 'lbl-s-balance': t.lbl_s_balance,
+    'lbl-extend': t.lbl_extend, 'lbl-stop': t.lbl_stop,
+    'lbl-avail-bal': t.lbl_avail_bal,
+    'tab-recharge': t.tab_recharge, 'tab-plans': t.tab_plans, 'tab-history': t.tab_history,
+    'lbl-quick-rech': t.lbl_quick_rech, 'lbl-custom': t.lbl_custom,
+    'lbl-pay-method': t.lbl_pay_method, 'pm-card': t.pm_card, 'pm-bank': t.pm_bank,
+    'plan-basic-name': t.plan_basic_name, 'plan-adv-name': t.plan_adv_name,
+    'lbl-hpm': t.lbl_hpm, 'lbl-hpm2': t.lbl_hpm2, 'lbl-popular': t.lbl_popular,
+    'lbl-subscribe': t.lbl_subscribe,
+    'lbl-park-hist': t.lbl_park_hist,
+    'lbl-total-sess': t.lbl_total_sess, 'lbl-total-paid': t.lbl_total_paid,
+    'lbl-filt-all': t.lbl_filt_all, 'lbl-filt-comp': t.lbl_filt_comp, 'lbl-filt-viol': t.lbl_filt_viol,
+    'lbl-my-veh': t.lbl_my_veh, 'lbl-add-veh': t.lbl_add_veh,
+    'lbl-lang-set': t.lbl_lang_set, 'lbl-settings': t.lbl_settings,
+    'set-pass': t.set_pass, 'set-veh': t.set_veh, 'set-notif': t.set_notif,
+    'set-priv': t.set_priv, 'set-about': t.set_about,
+    'btn-logout': t.btn_logout,
+    'nav-lbl-home': t.nav_home, 'nav-lbl-scan': t.nav_scan, 'nav-lbl-sess': t.nav_sess,
+    'nav-lbl-wallet': t.nav_wallet, 'nav-lbl-hist': t.nav_hist,
+    'stopModalTitle': t.stop_title, 'stopModalBody': t.stop_body,
+    'btn-rech': t.btn_rech,
+    'home-sess-zone': t.sess_zone_default,
+  };
+  for (const [id, val] of Object.entries(map)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  // re-render dynamic lists
+  renderHistory();
+  renderPayments();
+  renderVehicles();
+  updateBalanceDisplay();
+}
+
+function setLangFromProfile(code, el) {
+  STATE.lang = code;
+  document.querySelectorAll('.lang-option').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  // sync top lang bar
+  document.querySelectorAll('.lang-btn').forEach((b, i) => {
+    const codes = ['ar','fr','en'];
+    b.classList.toggle('active', codes[i] === code);
+  });
+  setLang(code, null);
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const TABS = ['home','scan','session','wallet','history'];
+
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const s = document.getElementById('screen-' + screenId);
+  if (s) {
+    s.classList.add('active');
+    document.getElementById('screenScroll').scrollTop = 0;
+  }
+  const show = !['splash','login','register'].includes(screenId);
+  document.getElementById('bottomNav').style.display = show ? 'flex' : 'none';
+}
+
+function goToTab(i) {
+  STATE.currentTab = i;
+  goTo(TABS[i]);
+  document.querySelectorAll('.nav-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
+}
+
+// ══════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════
+function doLogin() {
+  const btn = document.getElementById('btn-login');
+  const label = document.getElementById('login-label');
+  label.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.disabled = false;
+    label.textContent = T[STATE.lang].btn_login;
+    goToTab(0);
+    renderHistory();
+    renderPayments();
+    renderVehicles();
+    updateBalanceDisplay();
+  }, 1400);
+}
+
+function doLogout() {
+  STATE.session = null;
+  if (STATE.sessionTimer) clearInterval(STATE.sessionTimer);
+  document.getElementById('bottomNav').style.display = 'none';
+  goTo('login');
+}
+
+// ══════════════════════════════════════════
+//  SCAN & SESSION
+// ══════════════════════════════════════════
+function doScan() {
+  const btn = document.getElementById('btn-doscan');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('scan-view-scanning').style.display = 'none';
+  document.getElementById('scan-view-verifying').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('scan-view-verifying').style.display = 'none';
+    document.getElementById('scan-view-confirmed').style.display = 'block';
+    btn.disabled = false;
+  }, 1500);
+}
+
+function resetScan() {
+  document.getElementById('scan-view-scanning').style.display = 'block';
+  document.getElementById('scan-view-verifying').style.display = 'none';
+  document.getElementById('scan-view-confirmed').style.display = 'none';
+}
+
+function startSession() {
+  const btn = document.getElementById('btn-start-sess');
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  setTimeout(() => {
+    STATE.session = { startTime: new Date(), zone: T[STATE.lang].sess_zone_default };
+    resetScan();
+    btn.disabled = false;
+    document.getElementById('btn-start-sess').innerHTML = T[STATE.lang].lbl_start_park;
+    startSessionTimer();
+    document.getElementById('home-sess-section').style.display = 'block';
+    document.getElementById('sess-dot').style.display = 'block';
+    document.getElementById('active-session-view').style.display = 'block';
+    document.getElementById('no-session-view').style.display = 'none';
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    document.getElementById('home-start-time').textContent = timeStr;
+    document.getElementById('sess-start-disp').textContent = timeStr;
+    document.getElementById('home-sess-zone').textContent = STATE.session.zone;
+    document.getElementById('sess-zone-name').textContent = STATE.session.zone;
+    goToTab(2);
+    showToast('🚀 ' + (STATE.lang === 'ar' ? 'بدأت الجلسة!' : STATE.lang === 'fr' ? 'Session démarrée!' : 'Session started!'));
+  }, 900);
+}
+
+function startSessionTimer() {
+  if (STATE.sessionTimer) clearInterval(STATE.sessionTimer);
+  STATE.sessionTimer = setInterval(() => {
+    if (!STATE.session) return;
+    const elapsed = Math.floor((new Date() - STATE.session.startTime) / 1000);
+    const h = Math.floor(elapsed/3600).toString().padStart(2,'0');
+    const m = Math.floor((elapsed%3600)/60).toString().padStart(2,'0');
+    const s = (elapsed%60).toString().padStart(2,'0');
+    const display = `${h}:${m}:${s}`;
+    const cost = (Math.ceil(elapsed/300) * 0.25).toFixed(2);
+    const periodPct = ((elapsed % 300) / 300 * 100).toFixed(1);
+    const periodMin = Math.floor((elapsed % 300) / 60);
+
+    // update timers
+    ['big-timer','home-timer'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = display;
+    });
+    const sc = document.getElementById('sess-cost');
+    if (sc) sc.textContent = `$${cost}`;
+    const pp = document.getElementById('period-prog');
+    if (pp) pp.style.width = periodPct + '%';
+    const pl = document.getElementById('sess-period-label');
+    if (pl) pl.textContent = `${STATE.lang==='ar'?'الفترة الحالية':STATE.lang==='fr'?'Période actuelle':'Current period'} (${periodMin}/5 ${STATE.lang==='ar'?'دق':STATE.lang==='fr'?'min':'min'})`;
+    const sb = document.getElementById('sess-balance');
+    if (sb) sb.textContent = `$${STATE.balance.toFixed(2)}`;
+  }, 1000);
+}
+
+// ══════════════════════════════════════════
+//  STOP SESSION
+// ══════════════════════════════════════════
+function openStopModal() {
+  document.getElementById('stopModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('stopModal').classList.remove('open');
+}
+function confirmStop() {
+  closeModal();
+  if (!STATE.session) return;
+  const elapsed = Math.floor((new Date() - STATE.session.startTime) / 1000);
+  const cost = (Math.ceil(elapsed/300) * 0.25).toFixed(2);
+  const t = T[STATE.lang];
+
+  if (STATE.sessionTimer) clearInterval(STATE.sessionTimer);
+  STATE.session = null;
+  STATE.balance = Math.max(0, STATE.balance - parseFloat(cost));
+  updateBalanceDisplay();
+  document.getElementById('home-sess-section').style.display = 'none';
+  document.getElementById('sess-dot').style.display = 'none';
+  document.getElementById('active-session-view').style.display = 'none';
+  document.getElementById('no-session-view').style.display = 'block';
+  ['big-timer','home-timer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '00:00:00';
+  });
+
+  // add to history
+  const mins = Math.floor(elapsed/60);
+  STATE.history.unshift({
+    zone: T.ar.sess_zone_default, zoneF: T.fr.sess_zone_default, zoneE: T.en.sess_zone_default,
+    date: t.lbl_hello.replace(',','').replace('،','') + ' ' + (STATE.lang==='ar'?'الآن':STATE.lang==='fr'?'Maintenant':'Just now'),
+    duration: mins, cost: parseFloat(cost), status:'completed'
+  });
+
+  // show summary
+  const summary = document.getElementById('summaryContent');
+  summary.innerHTML = `
+    <div class="detail-row"><span class="dl">${t.lbl_elapsed||'Duration'}</span><span class="dv mono">${Math.floor(elapsed/60)}${STATE.lang==='ar'?'د':STATE.lang==='fr'?'min':'min'}</span></div>
+    <div class="detail-separator"></div>
+    <div class="detail-row"><span class="dl">${t.lbl_avail_bal}</span><span class="dv mono" style="color:var(--accent)">$${cost}</span></div>
+  `;
+  document.getElementById('summaryTitle').textContent = t.summary_title;
+  document.getElementById('summaryModal').classList.add('open');
+  renderHistory();
+}
+
+// ══════════════════════════════════════════
+//  WALLET
+// ══════════════════════════════════════════
+function switchTab(i, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach((p,idx) => p.classList.toggle('active', idx===i));
+  if (i===2) renderPayments();
+}
+
+function doRecharge(amount) {
+  const amt = amount || parseFloat(document.getElementById('custom-amount').value) || 0;
+  if (amt <= 0) return;
+  STATE.balance += amt;
+  STATE.payments.unshift({
+    type:'credit', icon:'⬆️',
+    desc:'شحن', descF:'Recharge', descE:'Top-Up',
+    amount: amt, date: STATE.lang==='ar'?'الآن':STATE.lang==='fr'?'Maintenant':'Now'
+  });
+  updateBalanceDisplay();
+  renderPayments();
+  const t = T[STATE.lang];
+  showToast(`✅ +$${amt.toFixed(0)} ${STATE.lang==='ar'?'تم الشحن!':STATE.lang==='fr'?'Rechargé!':'Topped up!'}`);
+}
+
+function selectPlan(id) {
+  STATE.selectedPlan = id;
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('plan-' + id).classList.add('selected');
+  const btn = document.getElementById('btn-subscribe');
+  if (btn) { btn.style.display = 'flex'; }
+}
+
+function updateBalanceDisplay() {
+  const bal = STATE.balance.toFixed(2);
+  const mins = Math.floor(STATE.balance / 0.25 * 5);
+  const t = T[STATE.lang];
+  ['home-balance', 'wallet-balance'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '$' + bal;
+  });
+  const hs = document.getElementById('home-balance-sub');
+  if (hs) hs.textContent = `~ ${mins} ${t.wallet_sub||'دقيقة'}`;
+  const ws = document.getElementById('wallet-sub');
+  if (ws) ws.textContent = `~ ${mins} ${t.wallet_sub||'دقيقة'}`;
+  const sb = document.getElementById('sess-balance');
+  if (sb) sb.textContent = '$' + bal;
+}
+
+// ══════════════════════════════════════════
+//  RENDER LISTS
+// ══════════════════════════════════════════
+function renderHistory() {
+  const t = T[STATE.lang];
+  const container = document.getElementById('hist-list');
+  if (!container) return;
+  container.innerHTML = STATE.history.map(item => {
+    const isViol = item.status === 'violation';
+    const zoneName = STATE.lang==='ar' ? item.zone : STATE.lang==='fr' ? item.zoneF : item.zoneE;
+    return `
+      <div class="hist-item">
+        <div class="hist-icon" style="background:${isViol?'var(--warn-dim)':'var(--accent-dim)'}">${isViol?'⚠️':'🅿️'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="hist-zone" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${zoneName}</div>
+          <div class="hist-date">${item.date}</div>
+          <div class="hist-badges">
+            <span class="badge ${isViol?'badge-warn':'badge-accent'}">${isViol?t.hist_violation:t.hist_completed}</span>
+            ${!isViol?`<span class="badge badge-muted">${item.duration} ${t.stat_sess==='جلسة'?'دق':'min'}</span>`:''}
+          </div>
+        </div>
+        <div class="hist-cost" style="color:${isViol?'var(--warn)':'var(--accent)'}">$${item.cost.toFixed(2)}</div>
+      </div>`;
+  }).join('');
+
+  const total = STATE.history.filter(i=>i.status!=='violation').reduce((s,i)=>s+i.cost,0);
+  const tc = document.getElementById('hist-total-count');
+  const tp = document.getElementById('hist-total-paid');
+  if (tc) tc.textContent = STATE.history.length;
+  if (tp) tp.textContent = '$' + total.toFixed(2);
+}
+
+function renderPayments() {
+  const t = T[STATE.lang];
+  const container = document.getElementById('txn-list');
+  if (!container) return;
+  container.innerHTML = STATE.payments.map(p => {
+    const isCredit = p.type === 'credit';
+    const desc = STATE.lang==='ar' ? p.desc : STATE.lang==='fr' ? p.descF : p.descE;
+    return `
+      <div class="txn-item">
+        <div class="txn-icon" style="background:${isCredit?'var(--accent-dim)':'var(--blue-dim)'}">${p.icon}</div>
+        <div><div class="txn-desc">${desc}</div><div class="txn-date">${p.date}</div></div>
+        <div class="txn-amount" style="color:${isCredit?'var(--accent)':'var(--warn)'}">${isCredit?'+':'-'}$${p.amount.toFixed(2)}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderVehicles() {
+  const t = T[STATE.lang];
+  const container = document.getElementById('veh-list');
+  if (!container) return;
+  container.innerHTML = STATE.vehicles.map(v => `
+    <div class="veh-item ${v.isDefault?'default':''}">
+      <div class="veh-emoji">${v.type}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="veh-plate">${v.plate}</span>
+          ${v.isDefault?`<span class="badge badge-accent">${t.lbl_default}</span>`:''}
+        </div>
+        <div class="veh-model">${v.model}</div>
+        <div class="veh-badges"><span class="badge badge-muted">${t.lbl_car||'سيارة'}</span></div>
+      </div>
+      <button class="veh-menu" onclick="showToast('${t.lbl_settings||'...'}')">⋮</button>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ══════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const el = document.getElementById('clock');
+  if (el) el.textContent = `${h}:${m}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════
+window.addEventListener('load', () => {
+  setLang('ar', document.querySelector('.lang-btn.active'));
+  setTimeout(() => goTo('login'), 2200);
+});
+</script>
+</body>
+</html>
